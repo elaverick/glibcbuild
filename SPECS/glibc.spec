@@ -170,6 +170,7 @@ cp -v ../%{name}-%{version}/nscd/nscd.conf %{buildroot}%{_sysconfdir}/nscd.conf
 #       Install locale generation script and config file
 cp -v %{SOURCE2} %{buildroot}%{_sysconfdir}
 cp -v %{SOURCE1} %{buildroot}%{_sbindir}
+chmod 0755 %{buildroot}%{_sbindir}/locale-gen.sh
 # Resolve the configured RPM paths in the locale generator.
 sed -i \
   -e 's|@SYSCONFDIR@|%{_sysconfdir}|g' \
