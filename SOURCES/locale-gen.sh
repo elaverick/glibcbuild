@@ -8,7 +8,6 @@ LIBDIR="@LIBDIR@"
 LOCALEGEN="${SYSCONFDIR}/locale-gen.conf"
 LOCALES="${DATADIR}/i18n/locales"
 LOCALE_ALIAS="${DATADIR}/locale/locale.alias"
-LOCALEDIR="${LIBDIR}/locale"
 
 if [ -n "${POSIXLY_CORRECT:-}" ]; then
   unset POSIXLY_CORRECT
