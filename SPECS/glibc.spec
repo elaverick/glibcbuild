@@ -204,7 +204,6 @@ cat > %{buildroot}%{_sysconfdir}/ld.so.conf <<- "EOF"
     /opt/lib
     include %{_sysconfdir}/ld.so.conf.d/*.conf
 EOF
-# Create empty ld.so.cache
 popd
 
 %find_lang %{name} --all-name
