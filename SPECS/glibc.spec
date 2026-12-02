@@ -170,6 +170,12 @@ cp -v ../%{name}-%{version}/nscd/nscd.conf %{buildroot}%{_sysconfdir}/nscd.conf
 #       Install locale generation script and config file
 cp -v %{SOURCE2} %{buildroot}%{_sysconfdir}
 cp -v %{SOURCE1} %{buildroot}%{_sbindir}
+# Resolve the configured RPM paths in the locale generator.
+sed -i \\
+  -e 's|@SYSCONFDIR@|%{_sysconfdir}|g' \\
+  -e 's|@DATADIR@|%{_datadir}|g' \\
+  -e 's|@LIBDIR@|%{_libdir}|g' \\
+  %{buildroot}%{_sbindir}/locale-gen.sh
 #       Remove unwanted cruft
 rm -rf %{buildroot}%{_infodir}
 #       Install configuration files
@@ -263,8 +269,8 @@ grep "^FAIL: nptl/tst-eintr1" tests.sum >/dev/null && n=$((n+1)) ||:
 %{_sbindir}/iconvconfig
 
 %postun iconv
-if [ -e %{_lib64dir}/gconv/gconv-modules.cache ]; then
-  rm %{_lib64dir}/gconv/gconv-modules.cache
+if [ -e %{_libdir}/gconv/gconv-modules.cache ]; then
+  rm -f %{_libdir}/gconv/gconv-modules.cache
 fi
 
 %files
