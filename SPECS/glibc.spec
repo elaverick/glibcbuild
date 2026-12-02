@@ -102,9 +102,9 @@ install -vdm 755 %{_builddir}/%{name}-build
 cat > find_provides.sh << _EOF
 #! /bin/sh
 if [ -d /tools ]; then
-  /tools/lib/rpm/find-provides | grep -v GLIBC_PRIVATE
+  /tools/lib/rpm/find-provides | grep -v GLIBC_PRIVATE || :
 else
-  %{_rpmconfigdir}/find-provides | grep -v GLIBC_PRIVATE
+  %{_rpmconfigdir}/find-provides | grep -v GLIBC_PRIVATE || :
 fi
 exit 0
 _EOF
@@ -113,9 +113,9 @@ chmod +x find_provides.sh
 cat > find_requires.sh << _EOF
 #! /bin/sh
 if [ -d /tools ]; then
-  /tools/lib/rpm/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE
+  /tools/lib/rpm/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE || :
 else
-  %{_rpmconfigdir}/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE
+  %{_rpmconfigdir}/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE || :
 fi
 _EOF
 chmod +x find_requires.sh
