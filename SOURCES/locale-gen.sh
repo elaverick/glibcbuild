@@ -4,11 +4,11 @@ set -eu
 SYSCONFDIR="@SYSCONFDIR@"
 DATADIR="@DATADIR@"
 
-LOCALEGEN="\${SYSCONFDIR}/locale-gen.conf"
-LOCALES="\${DATADIR}/i18n/locales"
-LOCALE_ALIAS="\${DATADIR}/locale/locale.alias"
+LOCALEGEN="${SYSCONFDIR}/locale-gen.conf"
+LOCALES="${DATADIR}/i18n/locales"
+LOCALE_ALIAS="${DATADIR}/locale/locale.alias"
 
-if [ -n "\${POSIXLY_CORRECT:-}" ]; then
+if [ -n "${POSIXLY_CORRECT:-}" ]; then
   unset POSIXLY_CORRECT
 fi
 
@@ -22,7 +22,7 @@ while read -r locale charset; do
     ''|'#'*) continue ;;
   esac
 
-  if [ -z "\${charset:-}" ]; then
+  if [ -z "${charset:-}" ]; then
     printf "error: Bad locale entry '%s'\n" "$locale" >&2
     continue
   fi
