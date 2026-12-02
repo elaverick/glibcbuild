@@ -7,8 +7,8 @@ Summary:        Main C library
 Name:           glibc
 Version:        %{version}
 Release:        1%{PKG_RELEASE}
-License:        LGPLv2+
-URL:            http://www.gnu.org/software/libc
+License:        LGPL-2.1-or-later AND GPL-2.0-or-later
+URL:            https://www.gnu.org/software/libc
 Group:          Applications/System
 
 
@@ -231,7 +231,17 @@ cd %{_builddir}/glibc-build
 make %{?_smp_mflags} check ||:
 # These 2 persistant false positives are OK
 # XPASS for: elf/tst-protected1a and elf/tst-protected1b
-[ $(grep ^XPASS tests.sum | wc -l) -ne 2 -a $(grep "^XPASS: elf/tst-protected1[ab]" tests.sum | wc -l) -ne 2 ] && exit 1 ||:
+if [ ! -f tests.sum ]; then
+  echo "glibc test suite did not produce tests.sum" >&2
+  exit 1
+fi
+expected_xpass=$(grep -Ec '^XPASS: elf/tst-protected1[ab]$' tests.sum || :)
+unexpected_xpass=$(grep '^XPASS:' tests.sum | grep -Ev '^XPASS: elf/tst-protected1[ab]$' || :)
+if [ "$expected_xpass" -ne 2 ] || [ -n "$unexpected_xpass" ]; then
+  echo "Unexpected glibc XPASS results:" >&2
+  grep '^XPASS:' tests.sum >&2 || :
+  exit 1
+fi
 
 # FAIL (intermittent) in chroot but PASS in container:
 # posix/tst-spawn3 and stdio-common/test-vfprintf
@@ -278,7 +288,7 @@ fi
 %config(noreplace) %{_sysconfdir}/ld.so.conf
 %config(noreplace) %{_sysconfdir}/rpc
 %attr(0644,root,root) %ghost %config(missingok,noreplace) %{_sysconfdir}/ld.so.cache
-%config %{_sysconfdir}/locale-gen.conf
+%config(noreplace) %{_sysconfdir}/locale-gen.conf
 %{_sbindir}/ldconfig
 %{_sbindir}/locale-gen.sh
 %{_bindir}/*
