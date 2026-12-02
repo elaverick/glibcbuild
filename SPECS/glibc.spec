@@ -1,7 +1,7 @@
 %global security_hardening nonow
-%define glibc_target_cpu %{_build}
 %global __brp_elfperms  /bin/true
 %global _gcc_lto_cflags -fno-lto
+%global __filter_GLIBC_PRIVATE 1
 
 Summary:        Main C library
 Name:           glibc
@@ -94,32 +94,6 @@ Name Service Cache Daemon
 %autosetup -D -T -p1
 sed -i 's/\\$$(pwd)/`pwd`/' timezone/Makefile
 install -vdm 755 %{_builddir}/%{name}-build
-# do not try to explicitly provide GLIBC_PRIVATE versioned libraries
-%define __find_provides %{_builddir}/%{name}-%{version}/find_provides.sh
-%define __find_requires %{_builddir}/%{name}-%{version}/find_requires.sh
-
-# create find-provides and find-requires script in order to ignore GLIBC_PRIVATE errors
-cat > find_provides.sh << _EOF
-#! /bin/sh
-if [ -d /tools ]; then
-  /tools/lib/rpm/find-provides | grep -v GLIBC_PRIVATE || :
-else
-  %{_rpmconfigdir}/find-provides | grep -v GLIBC_PRIVATE || :
-fi
-exit 0
-_EOF
-chmod +x find_provides.sh
-
-cat > find_requires.sh << _EOF
-#! /bin/sh
-if [ -d /tools ]; then
-  /tools/lib/rpm/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE || :
-else
-  %{_rpmconfigdir}/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE || :
-fi
-_EOF
-chmod +x find_requires.sh
-
 %build
 
 cd %{_builddir}/%{name}-build
