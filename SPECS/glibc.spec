@@ -171,9 +171,9 @@ cp -v ../%{name}-%{version}/nscd/nscd.conf %{buildroot}%{_sysconfdir}/nscd.conf
 cp -v %{SOURCE2} %{buildroot}%{_sysconfdir}
 cp -v %{SOURCE1} %{buildroot}%{_sbindir}
 # Resolve the configured RPM paths in the locale generator.
-sed -i \\
-  -e 's|@SYSCONFDIR@|%{_sysconfdir}|g' \\
-  -e 's|@DATADIR@|%{_datadir}|g' \\
+sed -i \
+  -e 's|@SYSCONFDIR@|%{_sysconfdir}|g' \
+  -e 's|@DATADIR@|%{_datadir}|g' \
   %{buildroot}%{_sbindir}/locale-gen.sh
 #       Remove unwanted cruft
 rm -rf %{buildroot}%{_infodir}
