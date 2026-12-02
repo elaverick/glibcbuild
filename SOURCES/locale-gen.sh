@@ -33,7 +33,7 @@ while read -r locale charset; do
     input=$(printf '%s\n' "$locale" | sed 's/\.[^@]*//')
   fi
 
-  printf '  %s.%s...\n' "$locale" "$charset"
+  printf '  %s (%s)...\n' "$locale" "$charset"
   localedef -i "$input" -c -f "$charset" -A "$LOCALE_ALIAS" "$locale"
 done < "$LOCALEGEN"
 
