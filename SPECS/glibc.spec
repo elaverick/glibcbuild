@@ -228,6 +228,7 @@ rmdir %{buildroot}/sbin
 %if 0%{?with_check}
 %check
 cd %{_builddir}/glibc-build
+rm -f tests.sum
 make %{?_smp_mflags} check ||:
 # These 2 persistant false positives are OK
 # XPASS for: elf/tst-protected1a and elf/tst-protected1b
