@@ -3,13 +3,12 @@ set -eu
 
 SYSCONFDIR="@SYSCONFDIR@"
 DATADIR="@DATADIR@"
-LIBDIR="@LIBDIR@"
 
-LOCALEGEN="${SYSCONFDIR}/locale-gen.conf"
-LOCALES="${DATADIR}/i18n/locales"
-LOCALE_ALIAS="${DATADIR}/locale/locale.alias"
+LOCALEGEN="\${SYSCONFDIR}/locale-gen.conf"
+LOCALES="\${DATADIR}/i18n/locales"
+LOCALE_ALIAS="\${DATADIR}/locale/locale.alias"
 
-if [ -n "${POSIXLY_CORRECT:-}" ]; then
+if [ -n "\${POSIXLY_CORRECT:-}" ]; then
   unset POSIXLY_CORRECT
 fi
 
@@ -20,10 +19,10 @@ printf 'Generating locales...\n'
 
 while read -r locale charset; do
   case "$locale" in
-    ''|\\#*) continue ;;
+    ''|'#'*) continue ;;
   esac
 
-  if [ -z "${charset:-}" ]; then
+  if [ -z "\${charset:-}" ]; then
     printf "error: Bad locale entry '%s'\n" "$locale" >&2
     continue
   fi
@@ -31,7 +30,7 @@ while read -r locale charset; do
   if [ -f "$LOCALES/$locale" ]; then
     input=$locale
   else
-    input=$(printf '%s\n' "$locale" | sed 's/\\([^.]*\\)[^@]*\\(.*\\)/\\1\\2/')
+    input=$(printf '%s\n' "$locale" | sed 's/\.[^@]*//')
   fi
 
   printf '  %s.%s...\n' "$locale" "$charset"
