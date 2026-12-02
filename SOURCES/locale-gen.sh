@@ -1,34 +1,42 @@
 #!/bin/sh
-set -e
-LOCALEGEN=/etc/locale-gen.conf
-LOCALES=/usr/share/i18n/locales
-if [ -n "$POSIXLY_CORRECT" ]; then
+set -eu
+
+SYSCONFDIR="@SYSCONFDIR@"
+DATADIR="@DATADIR@"
+LIBDIR="@LIBDIR@"
+
+LOCALEGEN="${SYSCONFDIR}/locale-gen.conf"
+LOCALES="${DATADIR}/i18n/locales"
+LOCALE_ALIAS="${DATADIR}/locale/locale.alias"
+LOCALEDIR="${LIBDIR}/locale"
+
+if [ -n "${POSIXLY_CORRECT:-}" ]; then
   unset POSIXLY_CORRECT
 fi
-[ -f $LOCALEGEN -a -s $LOCALEGEN ] || exit 0;
-# Remove all old locale dir and locale-archive before generating new
-# locale data.
-rm -rf /usr/lib/locale/* || true
+
+[ -f "$LOCALEGEN" ] && [ -s "$LOCALEGEN" ] || exit 0
+
 umask 022
-is_entry_ok() {
-  if [ -n "$locale" -a -n "$charset" ] ; then
-    true
-  else
-    echo "error: Bad entry '$locale $charset'"
-    false
+printf 'Generating locales...\n'
+
+while read -r locale charset; do
+  case "$locale" in
+    ''|\\#*) continue ;;
+  esac
+
+  if [ -z "${charset:-}" ]; then
+    printf "error: Bad locale entry '%s'\n" "$locale" >&2
+    continue
   fi
-}
-echo "Generating locales..."
-while read locale charset; do \
-	case $locale in \#*) continue;; "") continue;; esac; \
-	is_entry_ok || continue
-	echo -n "  `echo $locale | sed 's/\([^.\@]*\).*/\1/'`"; \
-	echo -n ".$charset"; \
-	echo -n `echo $locale | sed 's/\([^\@]*\)\(\@.*\)*/\2/'`; \
-	echo -n '...'; \
-        if [ -f $LOCALES/$locale ]; then input=$locale; else \
-        input=`echo $locale | sed 's/\([^.]*\)[^@]*\(.*\)/\1\2/'`; fi; \
-	localedef -i $input -c -f $charset -A /usr/share/locale/locale.alias $locale; \
-	echo ' done'; \
-done < $LOCALEGEN
-echo "Generation complete."
+
+  if [ -f "$LOCALES/$locale" ]; then
+    input=$locale
+  else
+    input=$(printf '%s\n' "$locale" | sed 's/\\([^.]*\\)[^@]*\\(.*\\)/\\1\\2/')
+  fi
+
+  printf '  %s.%s...\n' "$locale" "$charset"
+  localedef -i "$input" -c -f "$charset" -A "$LOCALE_ALIAS" "$locale"
+done < "$LOCALEGEN"
+
+printf 'Generation complete.\n'
