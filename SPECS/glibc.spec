@@ -104,7 +104,7 @@ cat > find_provides.sh << _EOF
 if [ -d /tools ]; then
   /tools/lib/rpm/find-provides | grep -v GLIBC_PRIVATE
 else
-  %{_libdir}/rpm/find-provides | grep -v GLIBC_PRIVATE
+  %{_rpmconfigdir}/find-provides | grep -v GLIBC_PRIVATE
 fi
 exit 0
 _EOF
@@ -115,7 +115,7 @@ cat > find_requires.sh << _EOF
 if [ -d /tools ]; then
   /tools/lib/rpm/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE
 else
-  %{_libdir}/rpm/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE
+  %{_rpmconfigdir}/find-requires %{buildroot} %{glibc_target_cpu} | grep -v GLIBC_PRIVATE
 fi
 _EOF
 chmod +x find_requires.sh
@@ -164,7 +164,7 @@ pushd %{_builddir}/glibc-build
 #       Create directories
 make install_root=%{buildroot} install %{?_smp_mflags}
 install -vdm 755 %{buildroot}%{_sysconfdir}/ld.so.conf.d
-install -vdm 755 %{buildroot}%{_sharedstatedir}/cache/nscd
+install -vdm 755 %{buildroot}%{_localstatedir}/cache/nscd
 install -vdm 755 %{buildroot}%{_libdir}/locale
 cp -v ../%{name}-%{version}/nscd/nscd.conf %{buildroot}%{_sysconfdir}/nscd.conf
 #       Install locale generation script and config file
@@ -174,7 +174,6 @@ cp -v %{SOURCE1} %{buildroot}%{_sbindir}
 sed -i \\
   -e 's|@SYSCONFDIR@|%{_sysconfdir}|g' \\
   -e 's|@DATADIR@|%{_datadir}|g' \\
-  -e 's|@LIBDIR@|%{_libdir}|g' \\
   %{buildroot}%{_sbindir}/locale-gen.sh
 #       Remove unwanted cruft
 rm -rf %{buildroot}%{_infodir}
@@ -206,7 +205,6 @@ cat > %{buildroot}%{_sysconfdir}/ld.so.conf <<- "EOF"
     include %{_sysconfdir}/ld.so.conf.d/*.conf
 EOF
 # Create empty ld.so.cache
-:> %{buildroot}%{_sysconfdir}/ld.so.cache
 popd
 
 %find_lang %{name} --all-name
@@ -280,7 +278,7 @@ fi
 %config(noreplace) %{_sysconfdir}/nsswitch.conf
 %config(noreplace) %{_sysconfdir}/ld.so.conf
 %config(noreplace) %{_sysconfdir}/rpc
-%attr(0644,root,root) %config(missingok,noreplace) %{_sysconfdir}/ld.so.cache
+%attr(0644,root,root) %ghost %config(missingok,noreplace) %{_sysconfdir}/ld.so.cache
 %config %{_sysconfdir}/locale-gen.conf
 %{_sbindir}/ldconfig
 %{_sbindir}/locale-gen.sh
@@ -303,6 +301,7 @@ fi
 %exclude %{_bindir}/sotruss
 %exclude %{_bindir}/sprof
 %exclude %{_bindir}/xtrace
+%exclude %{_bindir}/zdump
 
 %files libs
 %defattr(-,root,root)
@@ -334,7 +333,7 @@ fi
 %defattr(-,root,root)
 %config(noreplace) %{_sysconfdir}/nscd.conf
 %{_sbindir}/nscd
-%dir %{_sharedstatedir}/cache/nscd
+%dir %{_localstatedir}/cache/nscd
 
 %files i18n
 %defattr(-,root,root)
